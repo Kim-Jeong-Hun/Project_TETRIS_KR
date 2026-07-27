@@ -1,0 +1,15 @@
+# Gradle / Java
+backend/.gradle/
+backend/build/
+backend/out/
+*.class
+*.jar
+!backend/gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store

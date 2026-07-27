@@ -1,0 +1,11 @@
+server:
+  port: 8080
+
+app:
+  tetrio:
+    base-url: https://ch.tetr.io/api
+    # Tetra Channel API 매너 규칙: 초당 1회 수준 유지
+    min-request-interval-ms: 1000
+  cors:
+    # 정적 프론트엔드 개발 서버 주소. 배포 시 실제 프론트 도메인으로 교체.
+    allowed-origins: "http://localhost:5500,http://127.0.0.1:5500,http://localhost:3000"

@@ -1,0 +1,256 @@
+:root {
+  color-scheme: dark;
+  --bg: #0f1220;
+  --panel: #1a1e30;
+  --panel-border: #2b3050;
+  --text: #e8eaf5;
+  --muted: #9096b5;
+  --accent: #7c8cff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.site-header {
+  padding: 2rem 1rem 1rem;
+  text-align: center;
+}
+
+.site-header h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.accent {
+  color: var(--accent);
+}
+
+.tagline {
+  color: var(--muted);
+  margin-top: 0.5rem;
+}
+
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 1rem 3rem;
+}
+
+.search-form {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.search-form input {
+  flex: 1;
+  min-width: 200px;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 1rem;
+}
+
+.search-form button {
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  border: none;
+  background: var(--accent);
+  color: #10122a;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.search-form button:hover {
+  filter: brightness(1.1);
+}
+
+.status {
+  margin-top: 1rem;
+  color: var(--muted);
+}
+
+.status-error {
+  color: #ff8080;
+}
+
+.result {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.profile-card,
+.stat-card {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+
+.profile-main {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.profile-main h2 {
+  margin: 0;
+}
+
+.flag {
+  font-size: 1.5rem;
+}
+
+.role-badge {
+  font-size: 0.7rem;
+  background: var(--accent);
+  color: #10122a;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.profile-meta {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 0.75rem;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+
+.badges {
+  list-style: none;
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  padding: 0;
+  margin: 0.75rem 0 0;
+}
+
+.badge {
+  background: #262b47;
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.75rem;
+  cursor: help;
+}
+
+.stat-card h3 {
+  margin-top: 0;
+}
+
+.league-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 1rem;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  cursor: help;
+}
+
+.stat-value {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.rank-pill {
+  display: inline-block;
+  align-self: flex-start;
+  font-weight: 800;
+  font-size: 1.1rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 6px;
+  background: #444a6e;
+}
+
+.rank-pill[data-rank="x"],
+.rank-pill[data-rank="u"] {
+  background: linear-gradient(135deg, #ff5f6d, #7c8cff);
+}
+.rank-pill[data-rank="ss"] {
+  background: #d4af37;
+  color: #10122a;
+}
+.rank-pill[data-rank^="s"] {
+  background: #f2c94c;
+  color: #10122a;
+}
+.rank-pill[data-rank^="a"] {
+  background: #6fcf97;
+  color: #10122a;
+}
+.rank-pill[data-rank^="b"] {
+  background: #56ccf2;
+  color: #10122a;
+}
+.rank-pill[data-rank^="c"] {
+  background: #9b9b9b;
+  color: #10122a;
+}
+.rank-pill[data-rank^="d"] {
+  background: #7d6b58;
+}
+.rank-pill[data-rank="z"] {
+  background: #3a3f5c;
+  color: var(--muted);
+}
+
+.note {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.raw-summary {
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--panel-border);
+  padding-top: 0.5rem;
+}
+
+.raw-summary summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.raw-summary pre {
+  overflow-x: auto;
+  background: #0c0e1a;
+  padding: 0.75rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  max-height: 300px;
+}
+
+.site-footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.8rem;
+  padding: 2rem 1rem;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+  }
+}

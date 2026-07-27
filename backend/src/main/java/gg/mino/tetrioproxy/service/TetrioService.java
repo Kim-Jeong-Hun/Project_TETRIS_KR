@@ -1,0 +1,59 @@
+package gg.mino.tetrioproxy.service;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import gg.mino.tetrioproxy.client.TetrioApiClient;
+import gg.mino.tetrioproxy.dto.AggregatedUserResponse;
+import gg.mino.tetrioproxy.dto.UserProfile;
+import gg.mino.tetrioproxy.exception.TetrioApiException;
+import org.springframework.stereotype.Service;
+
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+@Service
+public class TetrioService {
+
+	// Tetra Channel API 문서에 명시된, 이 단계에서 다루는 게임 모드.
+	private static final List<String> SUMMARY_MODES = List.of("40l", "blitz", "zenith");
+
+	private final TetrioApiClient client;
+	private final ObjectMapper objectMapper;
+
+	public TetrioService(TetrioApiClient client, ObjectMapper objectMapper) {
+		this.client = client;
+		this.objectMapper = objectMapper;
+	}
+
+	public AggregatedUserResponse getAggregatedUser(String query) {
+		String normalized = query.trim().toLowerCase();
+		if (normalized.isEmpty()) {
+			throw new TetrioApiException("닉네임 또는 유저 ID를 입력해 주세요.");
+		}
+		String encoded = URLEncoder.encode(normalized, StandardCharsets.UTF_8);
+
+		JsonNode userData = client.fetchData("/users/" + encoded);
+		UserProfile profile = parseProfile(userData);
+
+		Map<String, JsonNode> summaries = new LinkedHashMap<>();
+		for (String mode : SUMMARY_MODES) {
+			try {
+				summaries.put(mode, client.fetchData("/users/" + encoded + "/summaries/" + mode));
+			} catch (TetrioApiException e) {
+				// 해당 모드 기록이 없는 유저일 수 있으므로 전체 요청을 실패시키지 않는다.
+				summaries.put(mode, null);
+			}
+		}
+
+		return new AggregatedUserResponse(profile, summaries);
+	}
+
+	private UserProfile parseProfile(JsonNode data) {
+		// API 버전에 따라 유저 객체가 data 바로 아래이거나 data.user 아래일 수 있어 방어적으로 처리한다.
+		JsonNode userNode = data.has("user") ? data.get("user") : data;
+		return objectMapper.convertValue(userNode, UserProfile.class);
+	}
+}
