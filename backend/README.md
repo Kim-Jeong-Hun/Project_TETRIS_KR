@@ -15,10 +15,15 @@ API 호출 속도(min-request-interval-ms)를 조정할 수 있다.
 
 ```
 GET /api/tetrio/users/{query}
+GET /api/tetrio/leaderboard/league?country={countryCode}&limit={n}
+GET /api/tetrio/league/ranks
 ```
 
-`{query}`에 닉네임 또는 유저 ID를 넣으면 프로필 · 테트라 리그 스탯과 함께
-40 라인 스프린트 / 블리츠 / 퀵 플레이 기록 원본을 반환한다.
+- `/users/{query}`: 닉네임 또는 유저 ID로 프로필 · 테트라 리그 스탯과 함께
+  40 라인 스프린트 / 블리츠 / 퀵 플레이 기록 원본을 반환한다.
+- `/leaderboard/league`: 국가별(기본 전체) 테트라 리그 리더보드. `country`는
+  생략 가능(전체), `limit`은 기본 50, 최대 100.
+- `/league/ranks`: 랭크 분포/컷오프 원본 응답. 정확한 필드 매핑은 후속 작업.
 
 ## 빌드 / Docker
 

@@ -4,12 +4,14 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import gg.mino.tetrioproxy.client.TetrioApiClient;
 import gg.mino.tetrioproxy.dto.AggregatedUserResponse;
+import gg.mino.tetrioproxy.dto.LeaderboardEntry;
 import gg.mino.tetrioproxy.dto.UserProfile;
 import gg.mino.tetrioproxy.exception.TetrioApiException;
 import org.springframework.stereotype.Service;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -55,5 +57,36 @@ public class TetrioService {
 		// API 버전에 따라 유저 객체가 data 바로 아래이거나 data.user 아래일 수 있어 방어적으로 처리한다.
 		JsonNode userNode = data.has("user") ? data.get("user") : data;
 		return objectMapper.convertValue(userNode, UserProfile.class);
+	}
+
+	/**
+	 * 테트라 리그 국가별 리더보드. countryCode가 비어 있으면 전체 리더보드를 반환한다.
+	 */
+	public List<LeaderboardEntry> getLeagueLeaderboard(String countryCode, int limit) {
+		int safeLimit = Math.min(Math.max(limit, 1), 100);
+		StringBuilder path = new StringBuilder("/users/lists/league?limit=").append(safeLimit);
+		if (countryCode != null && !countryCode.isBlank()) {
+			path.append("&country=").append(URLEncoder.encode(countryCode.trim().toLowerCase(), StandardCharsets.UTF_8));
+		}
+
+		JsonNode data = client.fetchData(path.toString());
+		// 응답이 { entries: [...] } 형태이거나 배열 자체일 수 있어 방어적으로 처리한다.
+		JsonNode entriesNode = data.has("entries") ? data.get("entries") : data;
+
+		List<LeaderboardEntry> entries = new ArrayList<>();
+		if (entriesNode.isArray()) {
+			for (JsonNode entryNode : entriesNode) {
+				entries.add(objectMapper.convertValue(entryNode, LeaderboardEntry.class));
+			}
+		}
+		return entries;
+	}
+
+	/**
+	 * 테트라 리그 랭크 분포/컷오프. 정확한 필드 구조는 API 문서 검증 후
+	 * 전용 DTO로 다듬을 예정이라 원본 JSON을 그대로 반환한다.
+	 */
+	public JsonNode getLeagueRankDistribution() {
+		return client.fetchData("/labs/league_ranks");
 	}
 }

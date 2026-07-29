@@ -17,6 +17,74 @@ searchForm.addEventListener("submit", (event) => {
   }
 });
 
+window.addEventListener("DOMContentLoaded", () => {
+  loadLeaderboard();
+  loadRankDistribution();
+});
+
+async function loadLeaderboard() {
+  const statusEl2 = document.getElementById("leaderboard-status");
+  const table = document.getElementById("leaderboard-table");
+  const body = document.getElementById("leaderboard-body");
+
+  statusEl2.textContent = "불러오는 중...";
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/tetrio/leaderboard/league?country=kr&limit=20`);
+    const data = await res.json();
+
+    if (!res.ok) {
+      statusEl2.textContent = data.message || "리더보드를 불러오지 못했습니다.";
+      return;
+    }
+    if (!Array.isArray(data) || data.length === 0) {
+      statusEl2.textContent = "표시할 리더보드 데이터가 없습니다.";
+      return;
+    }
+
+    body.innerHTML = "";
+    data.forEach((entry, index) => {
+      const league = entry.league || {};
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${index + 1}</td>
+        <td>${entry.username ?? "-"}</td>
+        <td><span class="rank-pill" data-rank="${(league.rank || "z").toLowerCase()}">${(league.rank || "-").toUpperCase()}</span></td>
+        <td>${league.rating != null ? league.rating.toFixed(1) : "-"}</td>
+        <td>${league.apm != null ? league.apm.toFixed(2) : "-"}</td>
+        <td>${league.pps != null ? league.pps.toFixed(2) : "-"}</td>
+        <td>${league.vs != null ? league.vs.toFixed(2) : "-"}</td>
+      `;
+      body.appendChild(tr);
+    });
+
+    statusEl2.textContent = "";
+    table.hidden = false;
+  } catch (err) {
+    statusEl2.textContent = "백엔드 서버에 연결할 수 없습니다.";
+  }
+}
+
+async function loadRankDistribution() {
+  const statusEl3 = document.getElementById("rank-distribution-status");
+  const pre = document.getElementById("rank-distribution");
+
+  statusEl3.textContent = "불러오는 중...";
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/tetrio/league/ranks`);
+    const data = await res.json();
+
+    if (!res.ok) {
+      statusEl3.textContent = data.message || "랭크 분포를 불러오지 못했습니다.";
+      return;
+    }
+
+    pre.textContent = JSON.stringify(data, null, 2);
+    statusEl3.textContent = "";
+  } catch (err) {
+    statusEl3.textContent = "백엔드 서버에 연결할 수 없습니다.";
+  }
+}
+
 async function fetchUser(query) {
   showStatus(`"${query}" 검색 중...`);
   resultEl.hidden = true;

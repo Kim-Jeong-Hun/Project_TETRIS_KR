@@ -27,6 +27,42 @@
 
   <div id="status" class="status" hidden></div>
 
+  <section class="board-section">
+    <div class="stat-card">
+      <h3>한국 유저 리더보드 (테트라 리그)</h3>
+      <p id="leaderboard-status" class="note"></p>
+      <div class="table-wrap">
+        <table id="leaderboard-table" class="leaderboard-table" hidden>
+          <thead>
+            <tr>
+              <th>순위</th>
+              <th>닉네임</th>
+              <th title="현재 랭크">랭크</th>
+              <th title="Glicko-2 레이팅 기반 실력 점수">레이팅</th>
+              <th title="분당 공격 횟수">APM</th>
+              <th title="초당 피스 배치 수">PPS</th>
+              <th title="상대 평가 지표">VS</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <h3>랭크 분포 / 컷오프</h3>
+      <p class="note">
+        TETR.IO 응답 원본을 그대로 표시합니다. 정확한 필드 매핑은 후속 작업입니다
+        (README 1단계 후속 작업).
+      </p>
+      <p id="rank-distribution-status" class="note"></p>
+      <details class="raw-summary">
+        <summary>랭크 분포 원본 데이터 보기</summary>
+        <pre id="rank-distribution"></pre>
+      </details>
+    </div>
+  </section>
+
   <section id="result" class="result" hidden>
     <div class="profile-card">
       <div class="profile-main">
