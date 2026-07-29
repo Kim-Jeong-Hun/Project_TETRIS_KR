@@ -1,8 +1,8 @@
 package gg.mino.tetrioproxy.controller;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import gg.mino.tetrioproxy.dto.AggregatedUserResponse;
 import gg.mino.tetrioproxy.dto.LeaderboardEntry;
+import gg.mino.tetrioproxy.dto.RankDistribution;
 import gg.mino.tetrioproxy.service.TetrioService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -35,7 +35,7 @@ public class TetrioController {
 	}
 
 	@GetMapping("/league/ranks")
-	public JsonNode getLeagueRankDistribution() {
+	public RankDistribution getLeagueRankDistribution() {
 		return tetrioService.getLeagueRankDistribution();
 	}
 }

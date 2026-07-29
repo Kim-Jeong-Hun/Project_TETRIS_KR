@@ -5,6 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import gg.mino.tetrioproxy.client.TetrioApiClient;
 import gg.mino.tetrioproxy.dto.AggregatedUserResponse;
 import gg.mino.tetrioproxy.dto.LeaderboardEntry;
+import gg.mino.tetrioproxy.dto.RankDistribution;
+import gg.mino.tetrioproxy.dto.RankTier;
 import gg.mino.tetrioproxy.dto.UserProfile;
 import gg.mino.tetrioproxy.exception.TetrioApiException;
 import org.springframework.stereotype.Service;
@@ -12,6 +14,7 @@ import org.springframework.stereotype.Service;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -84,10 +87,41 @@ public class TetrioService {
 	}
 
 	/**
-	 * 테트라 리그 랭크 분포/컷오프. 정확한 필드 구조는 API 문서 검증 후
-	 * 전용 DTO로 다듬을 예정이라 원본 JSON을 그대로 반환한다.
+	 * 테트라 리그 랭크 분포/컷오프.
+	 *
+	 * 원본 응답은 등급 이름을 JSON "키"로 쓰는 구조(x+, x, u, ... 와 total이 한
+	 * 객체에 섞여 있음)라 그대로 쓰기 불편하다. 여기서 등급 목록으로 펴서 반환한다.
+	 * 정렬은 키 순서에 의존하지 않고 pos(순위) 기준으로 계산한다.
 	 */
-	public JsonNode getLeagueRankDistribution() {
-		return client.fetchData("/labs/league_ranks");
+	public RankDistribution getLeagueRankDistribution() {
+		JsonNode data = client.fetchData("/labs/league_ranks");
+		// 응답이 { data: { total, "x+": {...} } } 로 한 겹 더 감싸져 오는 경우를 함께 처리한다.
+		JsonNode ranksNode = data.has("data") ? data.get("data") : data;
+
+		List<RankTier> tiers = new ArrayList<>();
+		ranksNode.fields().forEachRemaining(entry -> {
+			JsonNode value = entry.getValue();
+			// "total" 같은 스칼라 필드는 등급이 아니므로 건너뛴다.
+			if (value.isObject()) {
+				tiers.add(toRankTier(entry.getKey(), value));
+			}
+		});
+		tiers.sort(Comparator.comparingInt(RankTier::pos));
+
+		return new RankDistribution(ranksNode.path("total").asInt(), tiers);
+	}
+
+	private RankTier toRankTier(String rank, JsonNode node) {
+		return new RankTier(
+				rank,
+				node.path("pos").asInt(),
+				node.path("percentile").asDouble(),
+				node.path("tr").asDouble(),
+				node.path("targettr").asDouble(),
+				node.path("apm").asDouble(),
+				node.path("pps").asDouble(),
+				node.path("vs").asDouble(),
+				node.path("count").asInt()
+		);
 	}
 }

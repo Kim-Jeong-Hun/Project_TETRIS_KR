@@ -23,7 +23,8 @@ GET /api/tetrio/league/ranks
   40 라인 스프린트 / 블리츠 / 퀵 플레이 기록 원본을 반환한다.
 - `/leaderboard/league`: 국가별(기본 전체) 테트라 리그 리더보드. `country`는
   생략 가능(전체), `limit`은 기본 50, 최대 100.
-- `/league/ranks`: 랭크 분포/컷오프 원본 응답. 정확한 필드 매핑은 후속 작업.
+- `/league/ranks`: 랭크 분포/컷오프. 등급 이름을 JSON 키로 쓰는 원본 구조를
+  `{ total, tiers: [...] }` 형태의 목록으로 펴서 반환한다 (상위 랭크 순 정렬).
 
 ## 빌드 / Docker
 

@@ -57,12 +57,25 @@
         <summary class="card-summary">
           <h3>랭크 분포 / 컷오프</h3>
         </summary>
-        <p class="note">
-          TETR.IO 응답 원본을 그대로 표시합니다. 정확한 필드 매핑은 후속 작업입니다
-          (README 1단계 후속 작업).
-        </p>
+        <p id="rank-distribution-summary" class="note"></p>
         <p id="rank-distribution-status" class="note"></p>
-        <pre id="rank-distribution" class="raw-pre"></pre>
+        <div class="table-wrap">
+          <table id="rank-distribution-table" class="leaderboard-table" hidden>
+            <thead>
+              <tr>
+                <th>랭크</th>
+                <th title="이 랭크에 도달하기 위한 최소 TR (레이팅)">컷오프 TR</th>
+                <th title="이 랭크에 속한 인원 수">인원</th>
+                <th title="전체 랭커 중 이 랭크가 차지하는 비율">비율</th>
+                <th title="이 랭크 하한선의 상위 누적 백분율">상위</th>
+                <th title="이 랭크의 평균 분당 공격 횟수">평균 APM</th>
+                <th title="이 랭크의 평균 초당 피스 배치 수">평균 PPS</th>
+                <th title="이 랭크의 평균 상대 평가 지표">평균 VS</th>
+              </tr>
+            </thead>
+            <tbody id="rank-distribution-body"></tbody>
+          </table>
+        </div>
       </details>
     </div>
   </section>

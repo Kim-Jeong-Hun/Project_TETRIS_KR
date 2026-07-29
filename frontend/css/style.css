@@ -251,6 +251,32 @@ main {
   color: var(--muted);
 }
 
+/* 랭크 분포 표에서는 알약이 행 높이를 키우지 않도록 작게 쓴다. */
+.rank-pill-sm {
+  font-size: 0.85rem;
+  padding: 0.1rem 0.45rem;
+}
+
+/* 인원 수 칸: 막대를 배경처럼 깔고 그 위에 숫자를 얹는다. */
+.dist-cell {
+  position: relative;
+  min-width: 5.5rem;
+}
+
+.dist-bar {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 1.1rem;
+  background: rgba(124, 140, 255, 0.25);
+  border-radius: 3px;
+}
+
+.dist-count {
+  position: relative;
+}
+
 .note {
   color: var(--muted);
   font-size: 0.85rem;
