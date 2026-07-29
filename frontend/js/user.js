@@ -107,12 +107,16 @@ function renderProfile(profile) {
   roleEl.textContent = profile.role && profile.role !== "user" ? profile.role.toUpperCase() : "";
   roleEl.hidden = !roleEl.textContent;
 
-  document.getElementById("profile-supporter").hidden = !profile.supporter;
-  document.getElementById("profile-verified").hidden = !profile.verified;
+  // supporter_tier가 1 이상이면 등급까지 함께 보여준다.
+  const supporterEl = document.getElementById("profile-supporter");
+  const tier = isNumber(profile.supporterTier) ? profile.supporterTier : 0;
+  supporterEl.textContent = tier > 1 ? `서포터 T${tier}` : "서포터";
+  supporterEl.hidden = !profile.supporter && tier < 1;
 
-  const bioEl = document.getElementById("profile-bio");
-  bioEl.textContent = profile.bio || "";
-  bioEl.hidden = !profile.bio;
+  document.getElementById("profile-badstanding").hidden = !profile.badStanding;
+
+  renderOldUsernames(profile.oldUsernames);
+  renderDiscord(profile.connections);
 
   const countryEl = document.getElementById("profile-country");
   countryEl.innerHTML = "";
@@ -126,6 +130,26 @@ function renderProfile(profile) {
   renderAvatar(profile);
   renderBanner(profile);
   renderBadges(profile.badges || []);
+}
+
+// oldusernames의 원소는 문자열일 수도, { username, ts } 형태일 수도 있어 둘 다 받는다.
+function renderOldUsernames(oldUsernames) {
+  const el = document.getElementById("profile-oldnames");
+  const names = (oldUsernames || [])
+    .map((entry) => (typeof entry === "string" ? entry : entry && entry.username))
+    .filter(Boolean);
+
+  el.textContent = names.length ? `이전 닉네임: ${names.join(", ")}` : "";
+  el.hidden = names.length === 0;
+}
+
+function renderDiscord(connections) {
+  const el = document.getElementById("profile-discord");
+  const discord = connections && connections.discord;
+  const name = discord && (discord.displayUsername || discord.username);
+
+  el.textContent = name ? `Discord: ${name}` : "";
+  el.hidden = !name;
 }
 
 function renderAvatar(profile) {
