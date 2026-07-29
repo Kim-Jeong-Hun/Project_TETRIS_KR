@@ -31,14 +31,27 @@
 
   <section id="result" class="result" hidden>
     <div class="profile-card">
-      <div class="profile-main">
-        <span id="profile-country"></span>
-        <h2 id="profile-username"></h2>
-        <span id="profile-role" class="role-badge"></span>
+      <div id="profile-banner" class="profile-banner" hidden></div>
+      <div class="profile-head">
+        <div id="profile-avatar" class="avatar"></div>
+        <div class="profile-head-text">
+          <div class="profile-main">
+            <span id="profile-country"></span>
+            <h2 id="profile-username"></h2>
+            <span id="profile-role" class="role-badge"></span>
+            <span id="profile-supporter" class="tag tag-supporter" title="TETR.IO 서포터" hidden>서포터</span>
+            <span id="profile-verified" class="tag tag-verified" title="인증된 계정" hidden>인증됨</span>
+          </div>
+          <p id="profile-bio" class="profile-bio" hidden></p>
+        </div>
       </div>
       <div class="profile-meta">
         <span title="누적 경험치">XP <strong id="profile-xp"></strong></span>
         <span title="전체 플레이 게임 수 / 승리 수">전적 <strong id="profile-games"></strong></span>
+        <span title="총 플레이 시간">플레이 시간 <strong id="profile-gametime"></strong></span>
+        <span title="도전과제 점수 (Achievement Rating)">AR <strong id="profile-ar"></strong></span>
+        <span title="친구 수">친구 <strong id="profile-friends"></strong></span>
+        <span title="계정 생성일">가입일 <strong id="profile-joined"></strong></span>
       </div>
       <ul id="profile-badges" class="badges"></ul>
     </div>
