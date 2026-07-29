@@ -237,11 +237,14 @@ main {
   background: #d4af37;
   color: #10122a;
 }
-/* x와 x+는 같은 최상위 등급 색을 쓴다. */
-.rank-pill[data-rank^="x"],
+.rank-pill[data-rank="x+"],
 .rank-pill[data-rank="u"] {
   background: linear-gradient(135deg, #ff5f6d, #7c8cff);
   color: var(--text);
+}
+.rank-pill[data-rank="x"] {
+  background: #4a4a55;
+  color: #ff9ecd;
 }
 .rank-pill[data-rank="z"] {
   background: #3a3f5c;

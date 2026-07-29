@@ -174,6 +174,15 @@ python3 -m http.server 5500
 
 > 미정 (TBD)
 
+### 포함된 서드파티 자산
+
+| 자산 | 출처 | 라이선스 |
+| --- | --- | --- |
+| 국기 SVG (`frontend/assets/flags/`) | [flag-icons](https://github.com/lipis/flag-icons) | MIT — Copyright (c) 2013 Panayiotis Lipiridis |
+
+MIT 라이선스는 상업적 이용을 허용하되 **저작권 표시와 라이선스 전문을 함께 배포**할 것을
+요구한다. 원본 라이선스 전문은 `frontend/assets/flags/LICENSE`에 포함되어 있다.
+
 ---
 
 ## 기여
