@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import gg.mino.tetrioproxy.client.TetrioApiClient;
 import gg.mino.tetrioproxy.dto.AggregatedUserResponse;
 import gg.mino.tetrioproxy.dto.LeaderboardEntry;
+import gg.mino.tetrioproxy.dto.LeagueStats;
 import gg.mino.tetrioproxy.dto.RankDistribution;
 import gg.mino.tetrioproxy.dto.RankTier;
 import gg.mino.tetrioproxy.dto.UserProfile;
@@ -22,8 +23,8 @@ import java.util.Map;
 @Service
 public class TetrioService {
 
-	// Tetra Channel API 문서에 명시된, 이 단계에서 다루는 게임 모드.
-	private static final List<String> SUMMARY_MODES = List.of("40l", "blitz", "zenith");
+	// 리그를 제외하고 화면에 표시하는 모드. 순서가 곧 화면 표시 순서다.
+	private static final List<String> SUMMARY_MODES = List.of("zenith", "40l", "blitz");
 
 	private final TetrioApiClient client;
 	private final ObjectMapper objectMapper;
@@ -43,17 +44,36 @@ public class TetrioService {
 		JsonNode userData = client.fetchData("/users/" + encoded);
 		UserProfile profile = parseProfile(userData);
 
-		Map<String, JsonNode> summaries = new LinkedHashMap<>();
-		for (String mode : SUMMARY_MODES) {
-			try {
-				summaries.put(mode, client.fetchData("/users/" + encoded + "/summaries/" + mode));
-			} catch (TetrioApiException e) {
-				// 해당 모드 기록이 없는 유저일 수 있으므로 전체 요청을 실패시키지 않는다.
-				summaries.put(mode, null);
-			}
+		// 모드별로 따로 부르지 않고 /summaries 한 번으로 전부 받는다.
+		// API 호출 수가 줄어 "초당 1회" 매너 규칙을 지키기도 쉬워진다.
+		JsonNode allSummaries;
+		try {
+			allSummaries = client.fetchData("/users/" + encoded + "/summaries");
+		} catch (TetrioApiException e) {
+			// 요약을 못 받아도 프로필만으로 화면을 그릴 수 있어야 한다.
+			allSummaries = null;
 		}
 
-		return new AggregatedUserResponse(profile, summaries);
+		Map<String, JsonNode> summaries = new LinkedHashMap<>();
+		for (String mode : SUMMARY_MODES) {
+			summaries.put(mode, allSummaries != null ? allSummaries.get(mode) : null);
+		}
+
+		return new AggregatedUserResponse(profile, extractLeague(allSummaries, profile), summaries);
+	}
+
+	/**
+	 * 테트라 리그 스탯은 현재 API에서 /users/:user 가 아니라 요약 쪽에 들어 있다.
+	 * 구버전 응답과의 호환을 위해 프로필 안에 있는 값도 대비책으로 둔다.
+	 */
+	private LeagueStats extractLeague(JsonNode allSummaries, UserProfile profile) {
+		if (allSummaries != null) {
+			JsonNode leagueNode = allSummaries.get("league");
+			if (leagueNode != null && leagueNode.isObject()) {
+				return objectMapper.convertValue(leagueNode, LeagueStats.class);
+			}
+		}
+		return profile.league();
 	}
 
 	private UserProfile parseProfile(JsonNode data) {

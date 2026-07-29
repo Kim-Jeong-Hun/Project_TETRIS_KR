@@ -1,7 +1,8 @@
 const statusEl = document.getElementById("status");
 const resultEl = document.getElementById("result");
 
-const SUMMARY_MODES = ["40l", "blitz", "zenith"];
+// 화면 표시 순서와 동일하게 둔다.
+const SUMMARY_MODES = ["zenith", "40l", "blitz"];
 
 window.addEventListener("DOMContentLoaded", () => {
   bindSearchForm();
@@ -56,18 +57,41 @@ function hideStatus() {
 }
 
 function render(data) {
-  const { profile, summaries } = data;
-  renderProfile(profile);
-  renderLeague(profile.league);
-  renderSummaries(summaries);
+  renderProfile(data.profile || {});
+  renderLeague(data.league || {});
+  renderSummaries(data.summaries || {});
   resultEl.hidden = false;
 }
 
+// 값이 비어 있어도 화면 전체가 깨지지 않도록, 표시용 변환은 전부 여기를 거친다.
+function setText(id, value) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.textContent = value;
+  }
+}
+
+function isNumber(value) {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+function decimal(value, digits) {
+  return isNumber(value) ? value.toFixed(digits) : "-";
+}
+
+function integer(value) {
+  return isNumber(value) ? Math.floor(value).toLocaleString("ko-KR") : "-";
+}
+
 function renderProfile(profile) {
-  document.getElementById("profile-username").textContent = profile.username;
-  document.getElementById("profile-xp").textContent = Math.floor(profile.xp).toLocaleString("ko-KR");
-  document.getElementById("profile-games").textContent =
-    `${profile.gamesPlayed.toLocaleString("ko-KR")}전 ${profile.gamesWon.toLocaleString("ko-KR")}승`;
+  setText("profile-username", profile.username || "-");
+  setText("profile-xp", integer(profile.xp));
+  // TETR.IO는 집계하지 않는 값을 -1로 내려보내므로 음수는 "없음"으로 취급한다.
+  const hasGameCount = isNumber(profile.gamesPlayed) && profile.gamesPlayed >= 0;
+  setText(
+    "profile-games",
+    hasGameCount ? `${integer(profile.gamesPlayed)}전 ${integer(profile.gamesWon)}승` : "비공개"
+  );
 
   const roleEl = document.getElementById("profile-role");
   roleEl.textContent = profile.role && profile.role !== "user" ? profile.role.toUpperCase() : "";
@@ -99,14 +123,16 @@ function renderLeague(league) {
   rankEl.textContent = rank === "z" ? "언랭크" : rank.toUpperCase();
   rankEl.dataset.rank = rank;
 
-  document.getElementById("league-rating").textContent = league.rating.toFixed(1);
-  document.getElementById("league-glicko").textContent = league.glicko.toFixed(0);
-  document.getElementById("league-rd").textContent = league.rd.toFixed(0);
-  document.getElementById("league-apm").textContent = league.apm.toFixed(2);
-  document.getElementById("league-pps").textContent = league.pps.toFixed(2);
-  document.getElementById("league-vs").textContent = league.vs.toFixed(2);
-  document.getElementById("league-record").textContent =
-    `${league.gamesWon.toLocaleString("ko-KR")} / ${league.gamesPlayed.toLocaleString("ko-KR")}`;
+  setText("league-rating", decimal(league.rating, 1));
+  setText("league-glicko", decimal(league.glicko, 0));
+  setText("league-rd", decimal(league.rd, 0));
+  setText("league-apm", decimal(league.apm, 2));
+  setText("league-pps", decimal(league.pps, 2));
+  setText("league-vs", decimal(league.vs, 2));
+  setText(
+    "league-record",
+    isNumber(league.gamesPlayed) ? `${integer(league.gamesWon)} / ${integer(league.gamesPlayed)}` : "-"
+  );
 
   document.getElementById("league-decaying").hidden = !league.decaying;
 }
@@ -114,7 +140,15 @@ function renderLeague(league) {
 function renderSummaries(summaries) {
   for (const mode of SUMMARY_MODES) {
     const pre = document.getElementById(`summary-${mode}`);
+    const status = document.getElementById(`summary-${mode}-status`);
     const data = summaries ? summaries[mode] : null;
-    pre.textContent = data ? JSON.stringify(data, null, 2) : "기록 없음";
+
+    if (data) {
+      pre.textContent = JSON.stringify(data, null, 2);
+      status.textContent = "";
+    } else {
+      pre.textContent = "";
+      status.textContent = "기록 없음";
+    }
   }
 }
