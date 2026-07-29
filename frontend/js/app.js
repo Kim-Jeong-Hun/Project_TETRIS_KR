@@ -89,19 +89,27 @@ async function fetchUser(query) {
   showStatus(`"${query}" 검색 중...`);
   resultEl.hidden = true;
 
+  let body;
   try {
     const res = await fetch(`${API_BASE_URL}/api/tetrio/users/${encodeURIComponent(query)}`);
-    const body = await res.json();
+    body = await res.json();
 
     if (!res.ok) {
       showStatus(body.message || "전적을 불러오지 못했습니다.", true);
       return;
     }
+  } catch (err) {
+    showStatus("백엔드 서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.", true);
+    return;
+  }
 
+  // 네트워크 요청과 별개로, 화면을 그리다가 나는 에러는 다른 메시지로 구분한다.
+  try {
     render(body);
     hideStatus();
   } catch (err) {
-    showStatus("백엔드 서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.", true);
+    console.error("결과 렌더링 실패:", err);
+    showStatus("결과를 표시하는 중 오류가 발생했습니다. (개발자 도구 콘솔 참고)", true);
   }
 }
 
