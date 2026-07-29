@@ -112,12 +112,13 @@ main {
 .flag {
   display: inline-flex;
   align-items: center;
-  cursor: help;
 }
 
+/* 원본 SVG가 모두 4:3이므로 높이·너비를 함께 고정하면 국기 크기가 완전히 통일된다. */
 .flag-img {
   height: 0.9rem;
-  width: auto;
+  width: 1.2rem;
+  object-fit: cover;
   border-radius: 2px;
   /* 흰색이 많은 국기가 어두운 배경에 묻히지 않도록 얇은 테두리를 준다. */
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15);
@@ -133,6 +134,7 @@ main {
 
 #profile-country .flag-img {
   height: 1.3rem;
+  width: 1.733rem;
 }
 
 .role-badge {
@@ -207,32 +209,39 @@ main {
   background: #444a6e;
 }
 
-.rank-pill[data-rank="x"],
-.rank-pill[data-rank="u"] {
-  background: linear-gradient(135deg, #ff5f6d, #7c8cff);
+/*
+ * 접두사 규칙(d/c/b/a/s...)을 먼저 두고 개별 랭크 예외를 뒤에 둔다.
+ * 속성 선택자는 우선순위가 모두 같아서 "나중에 온 규칙"이 이기기 때문에,
+ * 순서가 뒤바뀌면 ss가 s 계열 색에 덮이는 식의 문제가 생긴다.
+ */
+.rank-pill[data-rank^="d"] {
+  background: #7d6b58;
 }
-.rank-pill[data-rank="ss"] {
-  background: #d4af37;
-  color: #10122a;
-}
-.rank-pill[data-rank^="s"] {
-  background: #f2c94c;
-  color: #10122a;
-}
-.rank-pill[data-rank^="a"] {
-  background: #6fcf97;
+.rank-pill[data-rank^="c"] {
+  background: #9b9b9b;
   color: #10122a;
 }
 .rank-pill[data-rank^="b"] {
   background: #56ccf2;
   color: #10122a;
 }
-.rank-pill[data-rank^="c"] {
-  background: #9b9b9b;
+.rank-pill[data-rank^="a"] {
+  background: #6fcf97;
   color: #10122a;
 }
-.rank-pill[data-rank^="d"] {
-  background: #7d6b58;
+.rank-pill[data-rank^="s"] {
+  background: #f2c94c;
+  color: #10122a;
+}
+.rank-pill[data-rank="ss"] {
+  background: #d4af37;
+  color: #10122a;
+}
+/* x와 x+는 같은 최상위 등급 색을 쓴다. */
+.rank-pill[data-rank^="x"],
+.rank-pill[data-rank="u"] {
+  background: linear-gradient(135deg, #ff5f6d, #7c8cff);
+  color: var(--text);
 }
 .rank-pill[data-rank="z"] {
   background: #3a3f5c;

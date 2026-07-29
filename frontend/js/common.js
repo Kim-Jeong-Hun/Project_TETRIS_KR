@@ -1,5 +1,7 @@
 // 국기 이모지는 Windows에서 렌더링되지 않으므로(국가 코드 글자로 표시됨) 이미지를 쓴다.
-const FLAG_CDN_BASE = "https://flagcdn.com";
+// 외부 CDN 대신 프로젝트에 포함된 SVG를 사용한다 (assets/flags/, flag-icons MIT).
+// 모두 4:3 비율이라 CSS에서 높이만 정하면 크기가 자동으로 통일된다.
+const FLAG_ASSET_BASE = "assets/flags";
 
 // 국가명은 브라우저 내장 Intl.DisplayNames로 한국어 표기를 얻는다 (별도 테이블 불필요).
 const REGION_NAMES = (() => {
@@ -24,7 +26,7 @@ function countryName(countryCode) {
 
 /**
  * 국기 이미지를 담은 <span>을 만든다. 이미지 로드에 실패하면
- * (CDN 차단, 비표준 국가 코드 등) 국가 코드 텍스트로 대체한다.
+ * (해당 국가 SVG가 없는 비표준 코드 등) 국가 코드 텍스트로 대체한다.
  */
 function createFlagElement(countryCode) {
   const code = countryCode.toLowerCase();
@@ -36,8 +38,7 @@ function createFlagElement(countryCode) {
 
   const img = document.createElement("img");
   img.className = "flag-img";
-  img.src = `${FLAG_CDN_BASE}/w40/${code}.png`;
-  img.srcset = `${FLAG_CDN_BASE}/w80/${code}.png 2x`;
+  img.src = `${FLAG_ASSET_BASE}/${code}.svg`;
   img.alt = name;
   img.loading = "lazy";
   img.addEventListener("error", () => {
