@@ -1,91 +1,23 @@
-const searchForm = document.getElementById("search-form");
-const searchInput = document.getElementById("search-input");
 const statusEl = document.getElementById("status");
 const resultEl = document.getElementById("result");
 
-const SUMMARY_LABELS = {
-  "40l": "40 라인 스프린트",
-  blitz: "블리츠",
-  zenith: "퀵 플레이",
-};
-
-searchForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const query = searchInput.value.trim();
-  if (query) {
-    fetchUser(query);
-  }
-});
+const SUMMARY_MODES = ["40l", "blitz", "zenith"];
 
 window.addEventListener("DOMContentLoaded", () => {
-  loadLeaderboard();
-  loadRankDistribution();
+  bindSearchForm();
+
+  const query = new URLSearchParams(window.location.search).get("u");
+  if (!query) {
+    showStatus("검색할 닉네임 또는 유저 ID를 입력해 주세요.");
+    return;
+  }
+
+  document.getElementById("search-input").value = query;
+  fetchUser(query);
 });
 
-async function loadLeaderboard() {
-  const statusEl2 = document.getElementById("leaderboard-status");
-  const table = document.getElementById("leaderboard-table");
-  const body = document.getElementById("leaderboard-body");
-
-  statusEl2.textContent = "불러오는 중...";
-  try {
-    const res = await fetch(`${API_BASE_URL}/api/tetrio/leaderboard/league?country=kr&limit=20`);
-    const data = await res.json();
-
-    if (!res.ok) {
-      statusEl2.textContent = data.message || "리더보드를 불러오지 못했습니다.";
-      return;
-    }
-    if (!Array.isArray(data) || data.length === 0) {
-      statusEl2.textContent = "표시할 리더보드 데이터가 없습니다.";
-      return;
-    }
-
-    body.innerHTML = "";
-    data.forEach((entry, index) => {
-      const league = entry.league || {};
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td>${index + 1}</td>
-        <td>${entry.username ?? "-"}</td>
-        <td><span class="rank-pill" data-rank="${(league.rank || "z").toLowerCase()}">${(league.rank || "-").toUpperCase()}</span></td>
-        <td>${league.rating != null ? league.rating.toFixed(1) : "-"}</td>
-        <td>${league.apm != null ? league.apm.toFixed(2) : "-"}</td>
-        <td>${league.pps != null ? league.pps.toFixed(2) : "-"}</td>
-        <td>${league.vs != null ? league.vs.toFixed(2) : "-"}</td>
-      `;
-      body.appendChild(tr);
-    });
-
-    statusEl2.textContent = "";
-    table.hidden = false;
-  } catch (err) {
-    statusEl2.textContent = "백엔드 서버에 연결할 수 없습니다.";
-  }
-}
-
-async function loadRankDistribution() {
-  const statusEl3 = document.getElementById("rank-distribution-status");
-  const pre = document.getElementById("rank-distribution");
-
-  statusEl3.textContent = "불러오는 중...";
-  try {
-    const res = await fetch(`${API_BASE_URL}/api/tetrio/league/ranks`);
-    const data = await res.json();
-
-    if (!res.ok) {
-      statusEl3.textContent = data.message || "랭크 분포를 불러오지 못했습니다.";
-      return;
-    }
-
-    pre.textContent = JSON.stringify(data, null, 2);
-    statusEl3.textContent = "";
-  } catch (err) {
-    statusEl3.textContent = "백엔드 서버에 연결할 수 없습니다.";
-  }
-}
-
 async function fetchUser(query) {
+  document.title = `${query} — Mino.gg`;
   showStatus(`"${query}" 검색 중...`);
   resultEl.hidden = true;
 
@@ -180,16 +112,9 @@ function renderLeague(league) {
 }
 
 function renderSummaries(summaries) {
-  for (const mode of Object.keys(SUMMARY_LABELS)) {
+  for (const mode of SUMMARY_MODES) {
     const pre = document.getElementById(`summary-${mode}`);
     const data = summaries ? summaries[mode] : null;
     pre.textContent = data ? JSON.stringify(data, null, 2) : "기록 없음";
   }
-}
-
-// ISO 3166-1 alpha-2 국가 코드를 지역 표시 기호(Regional Indicator Symbol) 이모지로 변환.
-function countryFlagEmoji(countryCode) {
-  return countryCode
-    .toUpperCase()
-    .replace(/./g, (char) => String.fromCodePoint(127397 + char.charCodeAt(0)));
 }

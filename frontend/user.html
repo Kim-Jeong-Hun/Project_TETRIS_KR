@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mino.gg — 유저 전적</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<header class="site-header">
+  <h1><a href="index.html" class="logo-link">Mino<span class="accent">.gg</span></a></h1>
+  <p class="tagline">한국어 우선 테트리스 전적 · 리플레이 분석 허브 — 1단계: TETR.IO 전적 조회</p>
+</header>
+
+<main>
+  <form id="search-form" class="search-form">
+    <input
+      id="search-input"
+      type="text"
+      name="query"
+      placeholder="닉네임 또는 유저 ID 입력 (예: osk)"
+      autocomplete="off"
+      required
+    />
+    <button type="submit">검색</button>
+  </form>
+
+  <p class="back-link"><a href="index.html">← 리더보드로 돌아가기</a></p>
+
+  <div id="status" class="status" hidden></div>
+
+  <section id="result" class="result" hidden>
+    <div class="profile-card">
+      <div class="profile-main">
+        <span id="profile-country" class="flag" title=""></span>
+        <h2 id="profile-username"></h2>
+        <span id="profile-role" class="role-badge"></span>
+      </div>
+      <div class="profile-meta">
+        <span title="누적 경험치">XP <strong id="profile-xp"></strong></span>
+        <span title="전체 플레이 게임 수 / 승리 수">전적 <strong id="profile-games"></strong></span>
+      </div>
+      <ul id="profile-badges" class="badges"></ul>
+    </div>
+
+    <div class="stat-card league-card">
+      <h3>테트라 리그 (Tetra League)</h3>
+      <div class="league-grid">
+        <div class="stat">
+          <span class="stat-label" title="현재 랭크">랭크</span>
+          <span id="league-rank" class="rank-pill"></span>
+        </div>
+        <div class="stat">
+          <span class="stat-label" title="Glicko-2 레이팅 기반 실력 점수">레이팅</span>
+          <span id="league-rating" class="stat-value"></span>
+        </div>
+        <div class="stat">
+          <span class="stat-label" title="레이팅 산정에 사용되는 Glicko-2 원점수">Glicko</span>
+          <span id="league-glicko" class="stat-value"></span>
+        </div>
+        <div class="stat">
+          <span class="stat-label" title="Rating Deviation. 낮을수록 레이팅 신뢰도가 높음">RD</span>
+          <span id="league-rd" class="stat-value"></span>
+        </div>
+        <div class="stat">
+          <span class="stat-label" title="분당 공격 횟수 (Attack Per Minute)">APM</span>
+          <span id="league-apm" class="stat-value"></span>
+        </div>
+        <div class="stat">
+          <span class="stat-label" title="초당 피스 배치 수 (Pieces Per Second)">PPS</span>
+          <span id="league-pps" class="stat-value"></span>
+        </div>
+        <div class="stat">
+          <span class="stat-label" title="상대 평가 지표 (VS Score)">VS</span>
+          <span id="league-vs" class="stat-value"></span>
+        </div>
+        <div class="stat">
+          <span class="stat-label" title="테트라 리그 전적 (승/전체)">전적</span>
+          <span id="league-record" class="stat-value"></span>
+        </div>
+      </div>
+      <p id="league-decaying" class="note" hidden>⚠ 활동량 부족으로 레이팅이 감소 중입니다.</p>
+    </div>
+
+    <div class="stat-card">
+      <h3>기타 모드 기록</h3>
+      <p class="note">
+        아래 세 모드는 TETR.IO 응답 원본을 그대로 표시합니다. 필드 구조를 확인한 뒤
+        전용 스탯 카드로 다듬을 예정입니다 (README 1단계 후속 작업).
+      </p>
+      <details class="raw-summary">
+        <summary>40 라인 스프린트 (40 Lines)</summary>
+        <pre id="summary-40l"></pre>
+      </details>
+      <details class="raw-summary">
+        <summary>블리츠 (Blitz)</summary>
+        <pre id="summary-blitz"></pre>
+      </details>
+      <details class="raw-summary">
+        <summary>퀵 플레이 (Quick Play)</summary>
+        <pre id="summary-zenith"></pre>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>비공식 팬 프로젝트 · TETR.IO / osk와 제휴 관계 없음 · 데이터 출처: Tetra Channel API</p>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/common.js"></script>
+<script src="js/user.js"></script>
+</body>
+</html>
