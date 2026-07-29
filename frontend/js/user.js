@@ -74,9 +74,9 @@ function renderProfile(profile) {
   roleEl.hidden = !roleEl.textContent;
 
   const countryEl = document.getElementById("profile-country");
+  countryEl.innerHTML = "";
   if (profile.country) {
-    countryEl.textContent = countryFlagEmoji(profile.country);
-    countryEl.title = profile.country;
+    countryEl.appendChild(createFlagElement(profile.country));
     countryEl.hidden = false;
   } else {
     countryEl.hidden = true;

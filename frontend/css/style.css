@@ -110,7 +110,29 @@ main {
 }
 
 .flag {
-  font-size: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  cursor: help;
+}
+
+.flag-img {
+  height: 0.9rem;
+  width: auto;
+  border-radius: 2px;
+  /* 흰색이 많은 국기가 어두운 배경에 묻히지 않도록 얇은 테두리를 준다. */
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15);
+  display: block;
+}
+
+/* CDN 차단 등으로 이미지가 안 뜰 때 표시되는 국가 코드 텍스트. */
+.flag-fallback {
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+#profile-country .flag-img {
+  height: 1.3rem;
 }
 
 .role-badge {

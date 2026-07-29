@@ -39,7 +39,11 @@ async function loadLeaderboard() {
       nameCell.appendChild(link);
       tr.appendChild(nameCell);
 
-      tr.appendChild(textCell(entry.country ? countryFlagEmoji(entry.country) : "-"));
+      const countryCell = document.createElement("td");
+      countryCell.appendChild(
+        entry.country ? createFlagElement(entry.country) : document.createTextNode("-")
+      );
+      tr.appendChild(countryCell);
 
       const rankCell = document.createElement("td");
       const pill = document.createElement("span");
