@@ -64,9 +64,10 @@ public class TetrioService {
 	 */
 	public List<LeaderboardEntry> getLeagueLeaderboard(String countryCode, int limit) {
 		int safeLimit = Math.min(Math.max(limit, 1), 100);
-		StringBuilder path = new StringBuilder("/users/lists/league?limit=").append(safeLimit);
+		StringBuilder path = new StringBuilder("/users/by/league?limit=").append(safeLimit);
 		if (countryCode != null && !countryCode.isBlank()) {
-			path.append("&country=").append(URLEncoder.encode(countryCode.trim().toLowerCase(), StandardCharsets.UTF_8));
+			// TETR.IO는 국가 코드를 대문자(ISO 3166-1 alpha-2)로 저장/비교한다.
+			path.append("&country=").append(URLEncoder.encode(countryCode.trim().toUpperCase(), StandardCharsets.UTF_8));
 		}
 
 		JsonNode data = client.fetchData(path.toString());

@@ -11,7 +11,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 public record LeagueStats(
 		@JsonAlias("gamesplayed") int gamesPlayed,
 		@JsonAlias("gameswon") int gamesWon,
-		double rating,
+		@JsonAlias("tr") double rating,
 		String rank,
 		@JsonAlias("bestrank") String bestRank,
 		double glicko,
